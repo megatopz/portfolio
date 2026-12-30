@@ -3,7 +3,7 @@ import { Picture } from 'astro:assets';
 import eu2 from '../../assets/photos/eu2.jpg';
 import { locales, type Locale } from '../../i18n/config';
 import { copy } from '../../i18n/copy';
-import { routes } from '../../i18n/routes';
+import { pathFor, routes } from '../../i18n/routes';
 import { t } from '../../i18n/ui';
 import { getWork, workSlug } from '../../i18n/work';
 import Page from '../../layouts/Page.astro';
@@ -42,7 +42,13 @@ const work = key === 'work' ? await getWork(locale) : [];
           <span class="label work-row__index" aria-hidden="true">
             {String(index + 1).padStart(2, '0')}
           </span>
-          <h2 class="work-row__title">{entry.data.title}</h2>
+          <h2 class="work-row__title">
+            {entry.data.status === 'published' ? (
+              <a href={pathFor(locale, 'work', workSlug(entry))}>{entry.data.title}</a>
+            ) : (
+              entry.data.title
+            )}
+          </h2>
           <p class="work-row__summary">{entry.data.summary}</p>
           <dl class="work-row__meta">
             <div>
@@ -70,6 +76,13 @@ const work = key === 'work' ? await getWork(locale) : [];
           </dl>
           {entry.data.status === 'in-preparation' && (
             <p class="label work-row__status">{t(locale, 'work.status.inPreparation')}</p>
+          )}
+          {entry.data.status === 'published' && (
+            <p class="label work-row__status">
+              <a href={pathFor(locale, 'work', workSlug(entry))}>
+                {t(locale, 'work.open')} <span aria-hidden="true">→</span>
+              </a>
+            </p>
           )}
           {entry.data.status === 'in-progress' && (
             <p class="label work-row__status">{t(locale, 'work.status.inProgress')}</p>
@@ -162,6 +175,16 @@ const work = key === 'work' ? await getWork(locale) : [];
     font-size: var(--step-3);
     font-weight: 700;
     letter-spacing: -0.02em;
+  }
+  .work-row__title a {
+    text-decoration: none;
+  }
+  .work-row__title a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: var(--rule-width);
+  }
+  .work-row__status a {
+    color: var(--fg);
   }
   .work-row__summary {
     max-width: 48ch;

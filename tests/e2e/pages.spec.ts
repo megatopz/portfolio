@@ -13,7 +13,7 @@ test('home shows the approved title, the featured project and links to work and 
   await expect(page.getByRole('heading', { level: 2, name: /Don Gonçalo/ })).toBeVisible();
   await expect(page.locator('[data-hero-light] img')).toHaveAttribute('alt', /Gonçalo Guerra/);
   await page.getByRole('link', { name: 'Ver trabalho' }).click();
-  await expect(page).toHaveURL(/\/pt\/trabalho\/$/);
+  await expect(page).toHaveURL(/\/pt\/trabalho\/don-goncalo\/$/);
   await page.goBack();
   await page.getByRole('link', { name: 'Sobre mim' }).click();
   await expect(page).toHaveURL(/\/pt\/sobre\/$/);
@@ -65,7 +65,10 @@ for (const [locale, paths] of Object.entries(pages)) {
 test('work lists the projects in order with their status', async ({ page }) => {
   await page.goto(pages.pt.work);
   await expect(page.locator('.work-row h2')).toHaveText(['Don Gonçalo', 'Pataco', 'Em Camadas', 'Este site']);
-  await expect(page.locator('.work-row').first()).toContainText('Case study em preparação');
+  await expect(page.locator('.work-row').last()).toContainText('Case study em preparação');
+  await page.getByRole('link', { name: 'Pataco', exact: true }).click();
+  await expect(page).toHaveURL(/\/pt\/trabalho\/pataco\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pataco');
   await page.goto(pages.en.work);
   await expect(page.locator('.work-row h2')).toHaveText(['Don Gonçalo', 'Pataco', 'Em Camadas', 'This site']);
 });

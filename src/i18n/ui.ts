@@ -21,6 +21,8 @@ export const ui = {
     'work.status.inPreparation': 'Case study em preparação',
     'work.status.inProgress': 'Em desenvolvimento',
     'work.site': 'Site',
+    'work.back': 'Todo o trabalho',
+    'work.open': 'Ver case study',
     'about.description':
       'Sobre Gonçalo Guerra, designer de marca e produto digital em Sever do Vouga, Portugal.',
     'footer.contact': 'Contacto',
@@ -52,6 +54,8 @@ export const ui = {
     'work.status.inPreparation': 'Case study in preparation',
     'work.status.inProgress': 'In progress',
     'work.site': 'Site',
+    'work.back': 'All work',
+    'work.open': 'See case study',
     'about.description':
       'About Gonçalo Guerra, brand and digital product designer in Sever do Vouga, Portugal.',
     'footer.contact': 'Contact',

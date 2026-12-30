@@ -54,7 +54,14 @@ const featured = (await getWork(locale)).find((entry) => workSlug(entry) === 'do
         )}
         <p class="featured__text">{text.featuredText}</p>
         <p class="featured__links">
-          <a class="arrow-link" href={pathFor(locale, 'work')}>
+          <a
+            class="arrow-link"
+            href={
+              featured?.data.status === 'published'
+                ? pathFor(locale, 'work', 'don-goncalo')
+                : pathFor(locale, 'work')
+            }
+          >
             {text.featuredLink} <span aria-hidden="true">→</span>
           </a>
           <a class="arrow-link" href={pathFor(locale, 'about')}>

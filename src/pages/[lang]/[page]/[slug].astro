@@ -1,0 +1,224 @@
+---
+import { Picture } from 'astro:assets';
+import { render } from 'astro:content';
+import { locales, type Locale } from '../../../i18n/config';
+import { pathFor, routes } from '../../../i18n/routes';
+import { t } from '../../../i18n/ui';
+import { getWork, workSlug, type WorkEntry } from '../../../i18n/work';
+import Page from '../../../layouts/Page.astro';
+
+// One page per published project and language: /pt/trabalho/<slug>/ and /en/work/<slug>/.
+export async function getStaticPaths() {
+  const paths = await Promise.all(
+    locales.map(async (lang) =>
+      (await getWork(lang))
+        .filter((entry) => entry.data.status === 'published')
+        .map((entry) => ({
+          params: { lang, page: routes.work[lang], slug: workSlug(entry) },
+          props: { entry },
+        })),
+    ),
+  );
+  return paths.flat();
+}
+
+interface Props {
+  entry: WorkEntry;
+}
+
+const locale = Astro.params.lang as Locale;
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const accent = data.accent ?? 'var(--fg)';
+---
+
+<Page title={`${data.title} — Gonçalo Guerra`} description={data.summary} locale={locale} current="work">
+  <article class="case" style={`--accent: ${accent}`}>
+    <header class="case__head">
+      <div class="wrap case__head-grid">
+        <p class="label case__back">
+          <a href={pathFor(locale, 'work')}>
+            <span aria-hidden="true">←</span>
+            {t(locale, 'work.back')}
+          </a>
+        </p>
+        <h1 class="case__title">{data.title}</h1>
+        <p class="case__summary">{data.summary}</p>
+        <dl class="case__facts">
+          <div>
+            <dt class="label">{t(locale, 'work.year')}</dt>
+            <dd>{data.year}</dd>
+          </div>
+          <div>
+            <dt class="label">{t(locale, 'work.role')}</dt>
+            <dd>{data.role}</dd>
+          </div>
+          <div>
+            <dt class="label">{t(locale, 'work.disciplines')}</dt>
+            <dd>{data.disciplines.join(' · ')}</dd>
+          </div>
+          {data.facts.map((fact) => (
+            <div>
+              <dt class="label">{fact.label}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))}
+          {data.url && (
+            <div>
+              <dt class="label">{t(locale, 'work.site')}</dt>
+              <dd>
+                <a href={data.url} rel="noopener">
+                  {new URL(data.url).hostname}
+                </a>
+              </dd>
+            </div>
+          )}
+        </dl>
+      </div>
+      {data.cover && (
+        <figure class="wrap case__cover">
+          <Picture
+            src={data.cover}
+            alt={data.coverAlt ?? ''}
+            widths={[720, 1200, 1800]}
+            sizes="(min-width: 80rem) 1200px, calc(100vw - 2rem)"
+            formats={['avif', 'webp']}
+            loading="eager"
+          />
+        </figure>
+      )}
+    </header>
+    <div class="wrap case__body">
+      <Content />
+    </div>
+  </article>
+</Page>
+
+<style>
+  .case__head {
+    background: var(--accent);
+    color: #fff;
+    padding-block: var(--space-8) var(--space-12);
+  }
+  .case__head a {
+    color: inherit;
+  }
+  .case__head-grid {
+    display: grid;
+    gap: var(--space-6);
+  }
+  .case__back a {
+    text-decoration: none;
+  }
+  .case__title {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 1rem + 9vw, 9rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 0.9;
+  }
+  .case__summary {
+    font-size: var(--step-1);
+    line-height: 1.3;
+    max-width: 40ch;
+  }
+  .case__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-8);
+    padding-top: var(--space-4);
+    border-top: var(--rule-width) solid currentColor;
+  }
+  .case__facts dt {
+    opacity: 0.75;
+  }
+  .case__facts dd {
+    margin: 0;
+    max-width: 32ch;
+  }
+  .case__cover {
+    margin-top: var(--space-12);
+  }
+  .case__cover :global(img) {
+    width: 100%;
+    height: auto;
+  }
+
+  .case__body {
+    padding-block: var(--space-16) var(--space-24);
+  }
+  .case__body :global(h2) {
+    max-width: var(--measure);
+    margin-top: var(--space-16);
+    padding-top: var(--space-3);
+    border-top: var(--rule-width) solid var(--fg);
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+  .case__body :global(h2:first-child) {
+    margin-top: 0;
+  }
+  .case__body :global(h3) {
+    max-width: var(--measure);
+    margin-top: var(--space-8);
+    font-size: var(--step-1);
+    font-weight: 700;
+  }
+  .case__body :global(p),
+  .case__body :global(ul),
+  .case__body :global(ol) {
+    max-width: var(--measure);
+    margin-top: var(--space-4);
+  }
+  .case__body :global(li + li) {
+    margin-top: var(--space-2);
+  }
+  .case__body :global(ul),
+  .case__body :global(ol) {
+    padding-left: 1.25em;
+  }
+  .case__body :global(strong) {
+    font-weight: 700;
+  }
+  /* Images stand alone in their paragraph and use the full width of the page. */
+  .case__body :global(p:has(> img)) {
+    max-width: none;
+    margin-top: var(--space-8);
+  }
+  .case__body :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: var(--rule-width) solid var(--rule);
+  }
+  .case__body :global(em) {
+    color: var(--fg-muted);
+    font-style: normal;
+    font-size: var(--step--1);
+  }
+  @media (min-width: 64rem) {
+    .case__head-grid {
+      grid-template-columns: repeat(12, 1fr);
+      align-items: end;
+    }
+    .case__back,
+    .case__title,
+    .case__facts {
+      grid-column: 1 / -1;
+    }
+    .case__summary {
+      grid-column: 1 / span 7;
+    }
+    .case__body :global(h2),
+    .case__body :global(h3),
+    .case__body :global(p:not(:has(> img))),
+    .case__body :global(ul),
+    .case__body :global(ol) {
+      margin-left: calc(100% / 12 * 3);
+    }
+  }
+</style>
