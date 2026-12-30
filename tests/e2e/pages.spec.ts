@@ -8,7 +8,7 @@ const pages = {
 test('home shows the approved title, the featured project and links to work and about', async ({ page }) => {
   await page.goto(pages.pt.home);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Desenho e construo produtos digitais, do primeiro esboço ao deploy.',
+    'Desenho marcas e construo produtos digitais, do primeiro esboço ao deploy.',
   );
   await expect(page.getByRole('heading', { level: 2, name: /Don Gonçalo/ })).toBeVisible();
   await expect(page.locator('[data-hero-light] img')).toHaveAttribute('alt', /Gonçalo Guerra/);
@@ -64,10 +64,10 @@ for (const [locale, paths] of Object.entries(pages)) {
 
 test('work lists the projects in order with their status', async ({ page }) => {
   await page.goto(pages.pt.work);
-  await expect(page.locator('.work-row h2')).toHaveText(['Don Gonçalo', 'Este site']);
+  await expect(page.locator('.work-row h2')).toHaveText(['Don Gonçalo', 'Pataco', 'Em Camadas', 'Este site']);
   await expect(page.locator('.work-row').first()).toContainText('Case study em preparação');
   await page.goto(pages.en.work);
-  await expect(page.locator('.work-row h2')).toHaveText(['Don Gonçalo', 'This site']);
+  await expect(page.locator('.work-row h2')).toHaveText(['Don Gonçalo', 'Pataco', 'Em Camadas', 'This site']);
 });
 
 test('about shows the photo, the text, tools and languages', async ({ page }) => {

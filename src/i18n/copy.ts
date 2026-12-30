@@ -27,8 +27,8 @@ export interface PageCopy {
 export const copy: Record<Locale, PageCopy> = {
   pt: {
     home: {
-      kicker: 'Designer e developer web · Sever do Vouga, Portugal',
-      title: 'Desenho e construo produtos digitais, do primeiro esboço ao deploy.',
+      kicker: 'Marca e produto digital · Sever do Vouga, Portugal',
+      title: 'Desenho marcas e construo produtos digitais, do primeiro esboço ao deploy.',
       lead: 'Antes de escrever código, gosto de perceber como o problema funciona por dentro.',
       photoAlt: 'Retrato de Gonçalo Guerra a preto e branco, em contraluz.',
       featuredLabel: 'Trabalho em destaque',
@@ -42,9 +42,9 @@ export const copy: Record<Locale, PageCopy> = {
       title: 'Sobre',
       photoAlt: 'Gonçalo Guerra a preto e branco, em contraluz, de cabeça inclinada para baixo.',
       paragraphs: [
-        'Sou o Gonçalo, designer e developer web, licenciado em Tecnologias e Design de Multimédia pela ESTG de Viseu.',
+        'Sou o Gonçalo, designer e developer. Crio marcas e produtos digitais. Sou licenciado em Tecnologias e Design de Multimédia pela ESTG de Viseu.',
         'Antes do código, trabalhei em restauração, como empregado de mesa, ajudante de cozinha e sobretudo pizzaiolo, e numa carpintaria, a operar uma máquina CNC. Da cozinha trouxe o ritmo e a atenção a quem está do outro lado. Da CNC, a precisão de transformar instruções digitais em coisas reais.',
-        'Hoje desenho e desenvolvo produtos web de ponta a ponta, da interface ao backend e ao deploy. A fotografia e o design gráfico continuam a ser a forma como olho para tudo o resto.',
+        'Hoje faço marcas e produtos digitais de ponta a ponta: a identidade, a interface, o backend e o deploy. A fotografia continua a ser a forma como olho para tudo o resto.',
         'Estou aberto a oportunidades em equipa e a projetos freelance.',
       ],
       toolsTitle: 'Ferramentas',
@@ -69,8 +69,8 @@ export const copy: Record<Locale, PageCopy> = {
   },
   en: {
     home: {
-      kicker: 'Web designer and developer · Sever do Vouga, Portugal',
-      title: 'I design and build digital products, from first sketch to deploy.',
+      kicker: 'Brand and digital product · Sever do Vouga, Portugal',
+      title: 'I design brands and build digital products, from first sketch to deploy.',
       lead: 'Before writing code, I like to understand how the problem works from the inside.',
       photoAlt: 'Portrait of Gonçalo Guerra in black and white, backlit.',
       featuredLabel: 'Featured work',
@@ -84,9 +84,9 @@ export const copy: Record<Locale, PageCopy> = {
       title: 'About',
       photoAlt: 'Gonçalo Guerra in black and white, backlit, head tilted down.',
       paragraphs: [
-        "I'm Gonçalo, a web designer and developer with a degree in Multimedia Technologies and Design from ESTG Viseu.",
+        "I'm Gonçalo, a designer and developer. I make brands and digital products. I have a degree in Multimedia Technologies and Design from ESTG Viseu.",
         'Before code, I worked in restaurants, as a waiter, kitchen assistant and above all as a pizzaiolo, and in a carpentry shop, running a CNC machine. The kitchen taught me pace and attention to the person on the other side. The CNC taught me the precision of turning digital instructions into real things.',
-        'Today I design and build web products end to end, from interface to backend and deploy. Photography and graphic design are still how I look at everything else.',
+        'Today I make brands and digital products end to end: the identity, the interface, the backend and the deploy. Photography is still how I look at everything else.',
         "I'm open to team roles and freelance projects.",
       ],
       toolsTitle: 'Tools',

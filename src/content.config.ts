@@ -14,8 +14,10 @@ const work = defineCollection({
     role: z.string(),
     disciplines: z.array(z.string()).min(1),
     summary: z.string(),
+    /** Public address of the project, when it has one people may visit. */
+    url: z.string().url().optional(),
     order: z.number().int(),
-    status: z.enum(['in-preparation', 'published']),
+    status: z.enum(['in-preparation', 'in-progress', 'published']),
   }),
 });
 

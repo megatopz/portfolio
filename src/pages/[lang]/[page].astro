@@ -57,9 +57,22 @@ const work = key === 'work' ? await getWork(locale) : [];
               <dt class="label">{t(locale, 'work.role')}</dt>
               <dd>{entry.data.role}</dd>
             </div>
+            {entry.data.url && (
+              <div>
+                <dt class="label">{t(locale, 'work.site')}</dt>
+                <dd>
+                  <a href={entry.data.url} rel="noopener">
+                    {new URL(entry.data.url).hostname}
+                  </a>
+                </dd>
+              </div>
+            )}
           </dl>
           {entry.data.status === 'in-preparation' && (
             <p class="label work-row__status">{t(locale, 'work.status.inPreparation')}</p>
+          )}
+          {entry.data.status === 'in-progress' && (
+            <p class="label work-row__status">{t(locale, 'work.status.inProgress')}</p>
           )}
         </li>
       ))}
