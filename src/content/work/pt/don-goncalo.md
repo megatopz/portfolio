@@ -10,6 +10,8 @@ status: published
 accent: '#6B1F3A'
 cover: ../../../assets/work/don-goncalo/site-inicio.webp
 coverAlt: 'Início do site do Don Gonçalo: uma pizza a sair do forno, com o nome do restaurante por cima.'
+featuredTitle: 'Don Gonçalo — da cozinha ao código.'
+featuredText: 'Fui pizzaiolo no restaurante; depois desenhei e construí a plataforma dele: carta digital, pratos do dia, reservas e backoffice.'
 facts:
   - label: Cliente
     value: Restaurante Don Gonçalo, Sever do Vouga

@@ -9,6 +9,8 @@ status: published
 accent: '#0F1A8C'
 cover: ../../../assets/work/pataco/manual-capa.webp
 coverAlt: 'Capa do manual de identidade do Pataco: o pato desenhado em peças, sobre um fundo azul de azulejos.'
+featuredTitle: 'Pataco — o pato faz as contas.'
+featuredText: 'Criei de raiz o nome, a marca e a app: escreve-se a despesa numa frase e o pato faz as contas. Está em teste, ainda fechada ao público.'
 facts:
   - label: Estado
     value: Em teste, ainda fechada ao público

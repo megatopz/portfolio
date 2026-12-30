@@ -8,8 +8,6 @@ export interface PageCopy {
     lead: string;
     photoAlt: string;
     featuredLabel: string;
-    featuredTitle: string;
-    featuredText: string;
     featuredLink: string;
     aboutLink: string;
   };
@@ -32,10 +30,7 @@ export const copy: Record<Locale, PageCopy> = {
       lead: 'Antes de escrever código, gosto de perceber como o problema funciona por dentro.',
       photoAlt: 'Retrato de Gonçalo Guerra a preto e branco, em contraluz.',
       featuredLabel: 'Trabalho em destaque',
-      featuredTitle: 'Don Gonçalo — da cozinha ao código.',
-      featuredText:
-        'Fui pizzaiolo no restaurante; depois desenhei e construí a plataforma dele: carta digital, pratos do dia, reservas e backoffice.',
-      featuredLink: 'Ver trabalho',
+      featuredLink: 'Ver case study',
       aboutLink: 'Sobre mim',
     },
     about: {
@@ -74,10 +69,7 @@ export const copy: Record<Locale, PageCopy> = {
       lead: 'Before writing code, I like to understand how the problem works from the inside.',
       photoAlt: 'Portrait of Gonçalo Guerra in black and white, backlit.',
       featuredLabel: 'Featured work',
-      featuredTitle: 'Don Gonçalo — from kitchen to code.',
-      featuredText:
-        "I was the restaurant's pizzaiolo; then I designed and built its platform: digital menu, daily dishes, reservations and back office.",
-      featuredLink: 'See work',
+      featuredLink: 'See case study',
       aboutLink: 'About me',
     },
     about: {

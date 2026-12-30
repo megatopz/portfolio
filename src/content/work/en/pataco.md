@@ -9,6 +9,8 @@ status: published
 accent: '#0F1A8C'
 cover: ../../../assets/work/pataco/manual-capa.webp
 coverAlt: 'Cover of the Pataco identity manual: the duck drawn in pieces, on a blue tile background.'
+featuredTitle: 'Pataco — the duck does the maths.'
+featuredText: 'I created the name, the brand and the app from scratch: you write the expense in one sentence and the duck does the maths. In testing, not yet open to the public.'
 facts:
   - label: Status
     value: In testing, not yet open to the public

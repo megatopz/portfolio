@@ -27,6 +27,9 @@ const work = defineCollection({
         .optional(),
       cover: image().optional(),
       coverAlt: z.string().optional(),
+      /** Headline and line for the featured carousel on the home page (published projects only). */
+      featuredTitle: z.string().optional(),
+      featuredText: z.string().optional(),
       /** Technical sheet shown at the top of the case study. */
       facts: z.array(z.object({ label: z.string(), value: z.string() })).default([]),
     }),

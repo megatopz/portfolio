@@ -12,11 +12,49 @@ test('home shows the approved title, the featured project and links to work and 
   );
   await expect(page.getByRole('heading', { level: 2, name: /Don Gonçalo/ })).toBeVisible();
   await expect(page.locator('[data-hero-light] img')).toHaveAttribute('alt', /Gonçalo Guerra/);
-  await page.getByRole('link', { name: 'Ver trabalho' }).click();
+  await page.getByRole('link', { name: 'Ver case study' }).click();
   await expect(page).toHaveURL(/\/pt\/trabalho\/don-goncalo\/$/);
   await page.goBack();
   await page.getByRole('link', { name: 'Sobre mim' }).click();
   await expect(page).toHaveURL(/\/pt\/sobre\/$/);
+});
+
+test('featured work moves between the projects with a case study and can be paused', async ({ page }) => {
+  await page.goto(pages.pt.home);
+  const titles = page.locator('.featured__title');
+  await expect(titles).toHaveCount(2);
+  await expect(page.locator('.featured__slide[data-active] .featured__title')).toContainText('Don Gonçalo');
+  await page.getByRole('button', { name: 'Projeto seguinte' }).click();
+  await expect(page.locator('.featured__slide[data-active] .featured__title')).toContainText('Pataco');
+  await expect(page.locator('.featured__slide[data-active] a')).toHaveAttribute(
+    'href',
+    '/pt/trabalho/pataco/',
+  );
+  const toggle = page.locator('[data-featured-toggle]');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(toggle).toHaveText('Continuar');
+});
+
+test('the header hides on scroll down and comes back on scroll up, at the top edge and on focus', async ({
+  page,
+}) => {
+  await page.goto(pages.pt.about);
+  const header = page.locator('[data-site-header]');
+  await page.mouse.move(400, 500);
+  await page.mouse.wheel(0, 800);
+  await expect(header).toHaveAttribute('data-hidden', '');
+  await page.mouse.wheel(0, -300);
+  await expect(header).not.toHaveAttribute('data-hidden', '');
+  await page.mouse.wheel(0, 600);
+  await expect(header).toHaveAttribute('data-hidden', '');
+  await page.mouse.move(400, 20);
+  await expect(header).not.toHaveAttribute('data-hidden', '');
+  await page.mouse.move(400, 500);
+  await page.mouse.wheel(0, 600);
+  await expect(header).toHaveAttribute('data-hidden', '');
+  await header.getByRole('link', { name: 'Sobre' }).focus();
+  await expect(header).toBeInViewport();
 });
 
 test('footer has email, phone and the chosen social links', async ({ page }) => {

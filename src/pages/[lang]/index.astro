@@ -14,7 +14,8 @@ export function getStaticPaths() {
 
 const locale = Astro.params.lang as Locale;
 const text = copy[locale].home;
-const featured = (await getWork(locale)).find((entry) => workSlug(entry) === 'don-goncalo');
+// Every project with a case study, in the work order: a new one joins when its status becomes 'published'.
+const featured = (await getWork(locale)).filter((entry) => entry.data.status === 'published');
 ---
 
 <Page
@@ -40,35 +41,75 @@ const featured = (await getWork(locale)).find((entry) => workSlug(entry) === 'do
     />
   </section>
 
-  <section class="featured" data-surface="paper" aria-labelledby="featured-title">
-    <div class="wrap featured__grid">
-      <p class="label featured__label">{text.featuredLabel}</p>
-      <div class="featured__body">
-        <h2 id="featured-title" class="featured__title">
-          {text.featuredTitle}
-        </h2>
-        {featured && (
-          <p class="label featured__meta">
-            {featured.data.year} · {featured.data.disciplines.join(' · ')} · {featured.data.role}
-          </p>
-        )}
-        <p class="featured__text">{text.featuredText}</p>
-        <p class="featured__links">
-          <a
-            class="arrow-link"
-            href={
-              featured?.data.status === 'published'
-                ? pathFor(locale, 'work', 'don-goncalo')
-                : pathFor(locale, 'work')
-            }
-          >
-            {text.featuredLink} <span aria-hidden="true">→</span>
-          </a>
-          <a class="arrow-link" href={pathFor(locale, 'about')}>
-            {text.aboutLink} <span aria-hidden="true">→</span>
-          </a>
+  <section class="featured" data-surface="paper" aria-labelledby="featured-label">
+    <div class="wrap featured__grid" data-featured>
+      <div class="featured__aside">
+        <p id="featured-label" class="label featured__label">
+          {text.featuredLabel}
         </p>
+        {featured.length > 1 && (
+          <div class="featured__controls">
+            <p class="label featured__count" aria-hidden="true">
+              <span data-featured-current>01</span> / {String(featured.length).padStart(2, '0')}
+            </p>
+            <button
+              type="button"
+              class="featured__button"
+              data-featured-prev
+              aria-label={t(locale, 'featured.previous')}
+            >
+              <span aria-hidden="true">←</span>
+            </button>
+            <button
+              type="button"
+              class="featured__button"
+              data-featured-next
+              aria-label={t(locale, 'featured.next')}
+            >
+              <span aria-hidden="true">→</span>
+            </button>
+            <button
+              type="button"
+              class="label featured__toggle"
+              data-featured-toggle
+              data-pause-label={t(locale, 'featured.pause')}
+              data-play-label={t(locale, 'featured.play')}
+              aria-pressed="false"
+            >
+              {t(locale, 'featured.pause')}
+            </button>
+          </div>
+        )}
       </div>
+      <div class="featured__track" data-featured-track>
+        {featured.length > 1 && <span class="featured__progress" data-featured-progress aria-hidden="true" />}
+        {featured.map((entry, index) => (
+          <article
+            class="featured__slide"
+            style={`--accent: ${entry.data.accent ?? 'var(--fg)'}`}
+            data-active={index === 0 ? '' : undefined}
+            aria-label={t(locale, 'featured.slide')
+              .replace('{n}', String(index + 1))
+              .replace('{total}', String(featured.length))}
+          >
+            <h2 class="featured__title">{entry.data.featuredTitle ?? entry.data.title}</h2>
+            <p class="label featured__meta">
+              {entry.data.year} · {entry.data.disciplines.join(' · ')} · {entry.data.role}
+            </p>
+            <p class="featured__text">{entry.data.featuredText ?? entry.data.summary}</p>
+            <p class="featured__links">
+              <a class="arrow-link" href={pathFor(locale, 'work', workSlug(entry))}>
+                {text.featuredLink} <span aria-hidden="true">→</span>
+              </a>
+            </p>
+          </article>
+        ))}
+      </div>
+      <p class="featured__about">
+        <a class="arrow-link" href={pathFor(locale, 'about')}>
+          {text.aboutLink} <span aria-hidden="true">→</span>
+        </a>
+      </p>
     </div>
   </section>
 </Page>
@@ -129,6 +170,51 @@ const featured = (await getWork(locale)).find((entry) => workSlug(entry) === 'do
     padding-top: var(--space-3);
     border-top: var(--rule-width) solid var(--fg);
   }
+  .featured__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+  }
+  .featured__count {
+    margin-right: var(--space-2);
+    color: var(--fg-muted);
+  }
+  .featured__button,
+  .featured__toggle {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding-inline: var(--space-3);
+    border: var(--rule-width) solid var(--rule);
+    background: transparent;
+    color: var(--fg);
+    cursor: pointer;
+  }
+  .featured__button:hover,
+  .featured__toggle:hover {
+    border-color: var(--fg);
+  }
+  /* A native horizontal scroller: swipe, trackpad and keyboard work without script. */
+  .featured__track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 100%;
+    gap: var(--space-8);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    padding-top: var(--space-3);
+    border-top: var(--rule-width) solid var(--rule);
+  }
+  .featured__track::-webkit-scrollbar {
+    display: none;
+  }
+  .featured__slide {
+    min-width: 0;
+    scroll-snap-align: start;
+  }
   .featured__title {
     font-family: var(--font-display);
     font-size: var(--step-4);
@@ -147,23 +233,202 @@ const featured = (await getWork(locale)).find((entry) => workSlug(entry) === 'do
     line-height: 1.4;
   }
   .featured__links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-8);
     margin-top: var(--space-8);
+  }
+  /* With script: the slides share one cell and only the active one shows. */
+  [data-ready] .featured__track {
+    position: relative;
+    grid-auto-flow: row;
+    grid-template-areas: 'slide';
+    overflow: visible;
+    touch-action: pan-y;
+  }
+  [data-ready] .featured__slide {
+    grid-area: slide;
+    visibility: hidden;
+  }
+  [data-ready] .featured__slide[data-active] {
+    visibility: visible;
+  }
+  /* The rule above the slides fills in the project's colour while it is shown. */
+  .featured__progress {
+    display: none;
+  }
+  [data-ready] .featured__progress {
+    display: block;
+    position: absolute;
+    inset: calc(-1 * var(--rule-width)) 0 auto;
+    height: 2px;
+    background: var(--accent, var(--fg));
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  [data-ready] .featured__progress.is-filling {
+    animation: featured-fill 7s linear forwards;
+    animation-play-state: paused;
+  }
+  [data-running='true'] .featured__progress.is-filling {
+    animation-play-state: running;
+  }
+  @keyframes featured-fill {
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Ink wipe: each line is revealed in the direction of travel, title first, as ink spreading. */
+    [data-ready] .featured__slide[data-active] > * {
+      animation: featured-ink var(--t-slow) var(--ease-out) both;
+    }
+    [data-ready] .featured__slide[data-active] > :nth-child(2) {
+      animation-delay: 60ms;
+    }
+    [data-ready] .featured__slide[data-active] > :nth-child(3) {
+      animation-delay: 120ms;
+    }
+    [data-ready] .featured__slide[data-active] > :nth-child(4) {
+      animation-delay: 180ms;
+    }
+    [data-ready] .featured__slide[data-active] .featured__title {
+      animation-name: featured-ink-title;
+    }
+    @keyframes featured-ink {
+      from {
+        clip-path: inset(0 calc(50% + 50% * var(--dir, 1)) 0 calc(50% - 50% * var(--dir, 1)));
+        transform: translateY(10px);
+      }
+      to {
+        clip-path: inset(0 0 0 0);
+        transform: none;
+      }
+    }
+    /* The title arrives in the project's colour and settles into ink. */
+    @keyframes featured-ink-title {
+      from {
+        clip-path: inset(0 calc(50% + 50% * var(--dir, 1)) 0 calc(50% - 50% * var(--dir, 1)));
+        color: var(--accent);
+        transform: translateY(10px);
+      }
+      60% {
+        color: var(--accent);
+      }
+      to {
+        clip-path: inset(0 0 0 0);
+        transform: none;
+      }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-ready] .featured__progress {
+      display: none;
+    }
   }
   @media (min-width: 64rem) {
     .featured__grid {
       grid-template-columns: repeat(12, 1fr);
     }
-    .featured__label {
+    .featured__aside {
       grid-column: 1 / span 3;
       align-self: start;
     }
-    .featured__body {
+    .featured__track,
+    .featured__about {
       grid-column: 4 / -1;
-      padding-top: var(--space-3);
-      border-top: var(--rule-width) solid var(--rule);
     }
   }
 </style>
+
+<script>
+  import { createMotionPrefs } from '../../motion/prefs';
+
+  let stop: (() => void) | undefined;
+
+  /*
+   * Featured carousel. Without script it is a plain horizontal scroller. With script the slides stack
+   * and change with an ink wipe in the direction of travel, and a rule in the project's colour fills
+   * while each one is shown (7 s); when it is full, the next project comes in. A pause button stops it
+   * (WCAG 2.2.2), it waits while the pointer or focus is inside, and with reduced motion it never moves
+   * by itself.
+   */
+  function setup() {
+    stop?.();
+    const root = document.querySelector<HTMLElement>('[data-featured]');
+    const track = root?.querySelector<HTMLElement>('[data-featured-track]');
+    const toggle = root?.querySelector<HTMLButtonElement>('[data-featured-toggle]');
+    const progress = root?.querySelector<HTMLElement>('[data-featured-progress]');
+    if (!root || !track || !toggle || !progress) return;
+    const slides = Array.from(track.querySelectorAll<HTMLElement>('.featured__slide'));
+    const current = root.querySelector('[data-featured-current]');
+    const prefs = createMotionPrefs(window);
+    let paused = prefs.reduced();
+    let holding = false;
+    let active = 0;
+
+    const render = () => {
+      toggle.textContent = paused ? (toggle.dataset.playLabel ?? '') : (toggle.dataset.pauseLabel ?? '');
+      toggle.setAttribute('aria-pressed', String(paused));
+      root.dataset.running = String(!paused && !holding);
+    };
+    const restartProgress = () => {
+      progress.style.setProperty('--accent', slides[active]?.style.getPropertyValue('--accent') ?? '');
+      progress.classList.remove('is-filling');
+      void progress.offsetWidth; // Restart the CSS animation from zero.
+      progress.classList.add('is-filling');
+    };
+    const go = (to: number, direction: 1 | -1) => {
+      const next = (to + slides.length) % slides.length;
+      if (next === active) return;
+      root.style.setProperty('--dir', String(direction));
+      slides[active]?.removeAttribute('data-active');
+      slides[active]?.setAttribute('inert', '');
+      active = next;
+      slides[active]?.removeAttribute('inert');
+      slides[active]?.setAttribute('data-active', '');
+      if (current) current.textContent = String(active + 1).padStart(2, '0');
+      restartProgress();
+    };
+    const hold = (value: boolean) => () => {
+      holding = value;
+      render();
+    };
+
+    slides.forEach((slide, i) => {
+      if (i !== active) slide.setAttribute('inert', '');
+    });
+    root.dataset.ready = '';
+    root.querySelector('[data-featured-prev]')?.addEventListener('click', () => go(active - 1, -1));
+    root.querySelector('[data-featured-next]')?.addEventListener('click', () => go(active + 1, 1));
+    toggle.addEventListener('click', () => {
+      paused = !paused;
+      render();
+    });
+    progress.addEventListener('animationend', () => go(active + 1, 1));
+    root.addEventListener('pointerenter', hold(true));
+    root.addEventListener('pointerleave', hold(false));
+    root.addEventListener('focusin', hold(true));
+    root.addEventListener('focusout', hold(false));
+
+    // Swipe on touch screens.
+    let startX: number | null = null;
+    track.addEventListener('pointerdown', (event) => {
+      if (event.pointerType !== 'mouse') startX = event.clientX;
+    });
+    track.addEventListener('pointerup', (event) => {
+      if (startX === null) return;
+      const dx = event.clientX - startX;
+      startX = null;
+      if (Math.abs(dx) > 48) go(active + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+    });
+
+    const offMotion = prefs.onChange((reduced) => {
+      if (reduced) paused = true;
+      render();
+    });
+    render();
+    restartProgress();
+    stop = () => offMotion();
+  }
+
+  document.addEventListener('astro:page-load', setup);
+  document.addEventListener('astro:before-swap', () => stop?.());
+</script>
