@@ -12,7 +12,12 @@ export interface InkOverlay {
   destroy(): void;
 }
 
-export function createInkOverlay(canvas: HTMLCanvasElement): InkOverlay {
+export interface InkOverlayOptions {
+  /** Element whose size the canvas follows; the window when left out (full-page transitions). */
+  fit?: HTMLElement;
+}
+
+export function createInkOverlay(canvas: HTMLCanvasElement, options: InkOverlayOptions = {}): InkOverlay {
   const renderer = new Renderer({
     canvas,
     dpr: clampDpr(window.devicePixelRatio, 1),
@@ -42,8 +47,14 @@ export function createInkOverlay(canvas: HTMLCanvasElement): InkOverlay {
   };
   setState('idle');
 
-  const resize = () => renderer.setSize(window.innerWidth, window.innerHeight);
-  window.addEventListener('resize', resize);
+  const { fit } = options;
+  const resize = () =>
+    fit
+      ? renderer.setSize(fit.clientWidth, fit.clientHeight)
+      : renderer.setSize(window.innerWidth, window.innerHeight);
+  const observer = fit ? new ResizeObserver(resize) : null;
+  if (fit) observer?.observe(fit);
+  else window.addEventListener('resize', resize);
   resize();
 
   const draw = () => {
@@ -82,6 +93,7 @@ export function createInkOverlay(canvas: HTMLCanvasElement): InkOverlay {
       token++;
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
+      observer?.disconnect();
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     },
   };

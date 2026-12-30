@@ -23,6 +23,8 @@ export const ui = {
     'work.site': 'Site',
     'work.back': 'Todo o trabalho',
     'work.open': 'Ver case study',
+    'featured.pause': 'Pausar o destaque',
+    'featured.play': 'Continuar o destaque',
     'featured.slide': 'Projeto {n} de {total}',
     'about.description':
       'Sobre Gonçalo Guerra, designer de marca e produto digital em Sever do Vouga, Portugal.',
@@ -57,6 +59,8 @@ export const ui = {
     'work.site': 'Site',
     'work.back': 'All work',
     'work.open': 'See case study',
+    'featured.pause': 'Pause featured work',
+    'featured.play': 'Play featured work',
     'featured.slide': 'Project {n} of {total}',
     'about.description':
       'About Gonçalo Guerra, brand and digital product designer in Sever do Vouga, Portugal.',

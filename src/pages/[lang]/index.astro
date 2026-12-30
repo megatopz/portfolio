@@ -50,6 +50,24 @@ const featured = (await getWork(locale)).filter((entry) => entry.data.status ===
       </div>
       <div class="featured__track" data-featured-track>
         {featured.length > 1 && <span class="featured__progress" data-featured-progress aria-hidden="true" />}
+        {featured.length > 1 && <canvas class="featured__ink" data-featured-ink aria-hidden="true" />}
+        {featured.length > 1 && (
+          <button
+            type="button"
+            class="featured__pause"
+            data-featured-toggle
+            data-pause-label={t(locale, 'featured.pause')}
+            data-play-label={t(locale, 'featured.play')}
+            aria-label={t(locale, 'featured.pause')}
+            aria-pressed="false"
+            hidden
+          >
+            <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+              <path class="featured__icon-pause" d="M3 2h2v8H3zM7 2h2v8H7z" />
+              <path class="featured__icon-play" d="M3 2l7 4-7 4z" />
+            </svg>
+          </button>
+        )}
         {featured.map((entry, index) => (
           <article
             class="featured__slide"
@@ -68,15 +86,13 @@ const featured = (await getWork(locale)).filter((entry) => entry.data.status ===
               <a class="arrow-link" href={pathFor(locale, 'work', workSlug(entry))}>
                 {text.featuredLink} <span aria-hidden="true">→</span>
               </a>
+              <a class="arrow-link" href={pathFor(locale, 'about')}>
+                {text.aboutLink} <span aria-hidden="true">→</span>
+              </a>
             </p>
           </article>
         ))}
       </div>
-      <p class="featured__about">
-        <a class="arrow-link" href={pathFor(locale, 'about')}>
-          {text.aboutLink} <span aria-hidden="true">→</span>
-        </a>
-      </p>
     </div>
   </section>
 </Page>
@@ -175,6 +191,9 @@ const featured = (await getWork(locale)).filter((entry) => entry.data.status ===
     line-height: 1.4;
   }
   .featured__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-8);
     margin-top: var(--space-8);
   }
   /* With script: the slides share one cell and only the active one shows. */
@@ -206,11 +225,58 @@ const featured = (await getWork(locale)).filter((entry) => entry.data.status ===
     transform-origin: left;
   }
   [data-ready] .featured__progress.is-filling {
-    animation: featured-fill 12s linear forwards;
+    animation: featured-fill 8s linear forwards;
     animation-play-state: paused;
   }
   [data-running='true'] .featured__progress.is-filling {
     animation-play-state: running;
+  }
+  /* The same ink as the page transitions, in the colour of the project coming in. */
+  .featured__ink {
+    display: none;
+  }
+  [data-ready] .featured__ink {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  /* Small pause symbol at the end of the rule (WCAG 2.2.2), shown only when script runs. */
+  .featured__pause[hidden] {
+    display: none;
+  }
+  .featured__pause {
+    position: absolute;
+    top: -2.25rem;
+    right: calc(-1 * var(--space-3));
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--fg-muted);
+    cursor: pointer;
+  }
+  .featured__pause:hover,
+  .featured__pause:focus-visible {
+    color: var(--fg);
+  }
+  .featured__pause svg {
+    width: 0.75rem;
+    height: 0.75rem;
+    fill: currentColor;
+  }
+  .featured__icon-play,
+  .featured__pause[aria-pressed='true'] .featured__icon-pause {
+    display: none;
+  }
+  .featured__pause[aria-pressed='true'] .featured__icon-play {
+    display: inline;
   }
   @keyframes featured-fill {
     to {
@@ -222,39 +288,18 @@ const featured = (await getWork(locale)).filter((entry) => entry.data.status ===
     [data-ready] .featured__slide {
       position: relative;
     }
-    /* A band of the project's colour sweeps across first, in the direction of travel... */
-    [data-ready] .featured__slide[data-active]::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-      background: var(--accent);
-      pointer-events: none;
-      animation: featured-sweep 700ms var(--ease-in-out) both;
-    }
-    /* ...and the lines are revealed behind it, as ink spreading. */
+    /* The lines are revealed in the direction of travel (also the fallback without WebGL). */
     [data-ready] .featured__slide[data-active] > * {
-      animation: featured-ink var(--t-slow) var(--ease-out) 250ms both;
+      animation: featured-ink var(--t-slow) var(--ease-out) both;
     }
     [data-ready] .featured__slide[data-active] > :nth-child(2) {
-      animation-delay: 310ms;
+      animation-delay: 60ms;
     }
     [data-ready] .featured__slide[data-active] > :nth-child(3) {
-      animation-delay: 370ms;
+      animation-delay: 120ms;
     }
     [data-ready] .featured__slide[data-active] > :nth-child(4) {
-      animation-delay: 430ms;
-    }
-    @keyframes featured-sweep {
-      from {
-        clip-path: inset(0 calc(50% + 50% * var(--dir, 1)) 0 calc(50% - 50% * var(--dir, 1)));
-      }
-      45% {
-        clip-path: inset(0 0 0 0);
-      }
-      to {
-        clip-path: inset(0 calc(50% - 50% * var(--dir, 1)) 0 calc(50% + 50% * var(--dir, 1)));
-      }
+      animation-delay: 180ms;
     }
     @keyframes featured-ink {
       from {
@@ -280,22 +325,32 @@ const featured = (await getWork(locale)).filter((entry) => entry.data.status ===
       grid-column: 1 / span 3;
       align-self: start;
     }
-    .featured__track,
-    .featured__about {
+    .featured__track {
       grid-column: 4 / -1;
     }
   }
 </style>
 
 <script>
-  import { createMotionPrefs } from '../../motion/prefs';
+  import type { InkOverlay } from '../../gl/ink/ink-overlay';
+  import { createMotionPrefs, supportsWebGL } from '../../motion/prefs';
+
+  const COVER_MS = 320;
+  const UNCOVER_MS = 380;
+
+  /** '#6B1F3A' → [r, g, b] in 0..1; anything else falls back to ink. */
+  function toRgb(hex: string): [number, number, number] {
+    const match = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex.trim());
+    if (!match) return [0.039, 0.039, 0.039];
+    return [1, 2, 3].map((i) => parseInt(match[i] ?? '0', 16) / 255) as [number, number, number];
+  }
 
   let stop: (() => void) | undefined;
 
   /*
    * Featured carousel. Without script it is a plain horizontal scroller. With script the slides stack
-   * and change with an ink wipe in the direction of travel, and a rule in the project's colour fills
-   * while each one is shown (12 s); when it is full, the next project comes in. It waits while the
+   * and change behind the same ink as the page transitions, in the colour of the project coming in, and a rule in the project's colour fills
+   * while each one is shown (8 s); when it is full, the next project comes in. It waits while the
    * pointer or keyboard focus is inside, swipes on touch screens, and with reduced motion it never
    * moves by itself.
    */
@@ -304,6 +359,7 @@ const featured = (await getWork(locale)).filter((entry) => entry.data.status ===
     const root = document.querySelector<HTMLElement>('[data-featured]');
     const track = root?.querySelector<HTMLElement>('[data-featured-track]');
     const progress = root?.querySelector<HTMLElement>('[data-featured-progress]');
+    const toggle = root?.querySelector<HTMLButtonElement>('[data-featured-toggle]');
     if (!root || !track || !progress) return;
     const slides = Array.from(track.querySelectorAll<HTMLElement>('.featured__slide'));
     const prefs = createMotionPrefs(window);
@@ -312,6 +368,13 @@ const featured = (await getWork(locale)).filter((entry) => entry.data.status ===
     let active = 0;
 
     const render = () => {
+      if (toggle) {
+        toggle.setAttribute('aria-pressed', String(paused));
+        toggle.setAttribute(
+          'aria-label',
+          (paused ? toggle.dataset.playLabel : toggle.dataset.pauseLabel) ?? '',
+        );
+      }
       root.dataset.running = String(!paused && !holding);
     };
     const restartProgress = () => {
@@ -320,9 +383,19 @@ const featured = (await getWork(locale)).filter((entry) => entry.data.status ===
       void progress.offsetWidth; // Restart the CSS animation from zero.
       progress.classList.add('is-filling');
     };
-    const go = (to: number, direction: 1 | -1) => {
-      const next = (to + slides.length) % slides.length;
-      if (next === active) return;
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-featured-ink]');
+    let ink: Promise<InkOverlay | null> | null = null;
+    const getInk = () => {
+      ink ??= (async () => {
+        if (!canvas || !supportsWebGL(document)) return null;
+        const { createInkOverlay } = await import('../../gl/ink/ink-overlay');
+        return createInkOverlay(canvas, { fit: track });
+      })().catch(() => null);
+      return ink;
+    };
+    let busy = false;
+
+    const swap = (next: number, direction: 1 | -1) => {
       root.style.setProperty('--dir', String(direction));
       slides[active]?.removeAttribute('data-active');
       slides[active]?.setAttribute('inert', '');
@@ -330,6 +403,18 @@ const featured = (await getWork(locale)).filter((entry) => entry.data.status ===
       slides[active]?.removeAttribute('inert');
       slides[active]?.setAttribute('data-active', '');
       restartProgress();
+    };
+    const go = async (to: number, direction: 1 | -1) => {
+      const next = (to + slides.length) % slides.length;
+      if (next === active || busy) return;
+      const overlay = prefs.reduced() ? null : await getInk();
+      if (!overlay) return swap(next, direction);
+      busy = true;
+      overlay.setColor(toRgb(slides[next]?.style.getPropertyValue('--accent') ?? ''));
+      await overlay.play(1, direction, COVER_MS);
+      swap(next, direction);
+      await overlay.play(0, direction, UNCOVER_MS);
+      busy = false;
     };
     const hold = (value: boolean) => () => {
       holding = value;
@@ -340,6 +425,13 @@ const featured = (await getWork(locale)).filter((entry) => entry.data.status ===
       if (i !== active) slide.setAttribute('inert', '');
     });
     root.dataset.ready = '';
+    if (toggle) {
+      toggle.hidden = false;
+      toggle.addEventListener('click', () => {
+        paused = !paused;
+        render();
+      });
+    }
     progress.addEventListener('animationend', () => go(active + 1, 1));
     root.addEventListener('pointerenter', hold(true));
     root.addEventListener('pointerleave', hold(false));
@@ -364,7 +456,11 @@ const featured = (await getWork(locale)).filter((entry) => entry.data.status ===
     });
     render();
     restartProgress();
-    stop = () => offMotion();
+    if (!prefs.reduced()) void getInk(); // Ready before the first change.
+    stop = () => {
+      offMotion();
+      void ink?.then((overlay) => overlay?.destroy());
+    };
   }
 
   document.addEventListener('astro:page-load', setup);

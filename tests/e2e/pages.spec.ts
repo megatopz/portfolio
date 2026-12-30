@@ -24,7 +24,10 @@ test('featured work shows only the projects with a case study, one at a time', a
   await expect(page.locator('.featured__title')).toHaveCount(2);
   await expect(page.locator('.featured__slide[data-active] .featured__title')).toContainText('Don Gonçalo');
   await expect(page.locator('.featured__slide:not([data-active])')).toHaveAttribute('inert', '');
-  await expect(page.locator('.featured button')).toHaveCount(0);
+  const pause = page.getByRole('button', { name: 'Pausar o destaque' });
+  await pause.click();
+  await expect(page.locator('[data-featured-toggle]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Continuar o destaque' })).toBeVisible();
 });
 
 test('the header hides on scroll down and comes back on scroll up, at the top edge and on focus', async ({
