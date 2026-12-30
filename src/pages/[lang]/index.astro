@@ -47,39 +47,6 @@ const featured = (await getWork(locale)).filter((entry) => entry.data.status ===
         <p id="featured-label" class="label featured__label">
           {text.featuredLabel}
         </p>
-        {featured.length > 1 && (
-          <div class="featured__controls">
-            <p class="label featured__count" aria-hidden="true">
-              <span data-featured-current>01</span> / {String(featured.length).padStart(2, '0')}
-            </p>
-            <button
-              type="button"
-              class="featured__button"
-              data-featured-prev
-              aria-label={t(locale, 'featured.previous')}
-            >
-              <span aria-hidden="true">←</span>
-            </button>
-            <button
-              type="button"
-              class="featured__button"
-              data-featured-next
-              aria-label={t(locale, 'featured.next')}
-            >
-              <span aria-hidden="true">→</span>
-            </button>
-            <button
-              type="button"
-              class="label featured__toggle"
-              data-featured-toggle
-              data-pause-label={t(locale, 'featured.pause')}
-              data-play-label={t(locale, 'featured.play')}
-              aria-pressed="false"
-            >
-              {t(locale, 'featured.pause')}
-            </button>
-          </div>
-        )}
       </div>
       <div class="featured__track" data-featured-track>
         {featured.length > 1 && <span class="featured__progress" data-featured-progress aria-hidden="true" />}
@@ -170,31 +137,6 @@ const featured = (await getWork(locale)).filter((entry) => entry.data.status ===
     padding-top: var(--space-3);
     border-top: var(--rule-width) solid var(--fg);
   }
-  .featured__controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-    margin-top: var(--space-4);
-  }
-  .featured__count {
-    margin-right: var(--space-2);
-    color: var(--fg-muted);
-  }
-  .featured__button,
-  .featured__toggle {
-    min-width: 2.75rem;
-    min-height: 2.75rem;
-    padding-inline: var(--space-3);
-    border: var(--rule-width) solid var(--rule);
-    background: transparent;
-    color: var(--fg);
-    cursor: pointer;
-  }
-  .featured__button:hover,
-  .featured__toggle:hover {
-    border-color: var(--fg);
-  }
   /* A native horizontal scroller: swipe, trackpad and keyboard work without script. */
   .featured__track {
     display: grid;
@@ -264,7 +206,7 @@ const featured = (await getWork(locale)).filter((entry) => entry.data.status ===
     transform-origin: left;
   }
   [data-ready] .featured__progress.is-filling {
-    animation: featured-fill 7s linear forwards;
+    animation: featured-fill 12s linear forwards;
     animation-play-state: paused;
   }
   [data-running='true'] .featured__progress.is-filling {
@@ -277,40 +219,47 @@ const featured = (await getWork(locale)).filter((entry) => entry.data.status ===
   }
   @media (prefers-reduced-motion: no-preference) {
     /* Ink wipe: each line is revealed in the direction of travel, title first, as ink spreading. */
+    [data-ready] .featured__slide {
+      position: relative;
+    }
+    /* A band of the project's colour sweeps across first, in the direction of travel... */
+    [data-ready] .featured__slide[data-active]::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: var(--accent);
+      pointer-events: none;
+      animation: featured-sweep 700ms var(--ease-in-out) both;
+    }
+    /* ...and the lines are revealed behind it, as ink spreading. */
     [data-ready] .featured__slide[data-active] > * {
-      animation: featured-ink var(--t-slow) var(--ease-out) both;
+      animation: featured-ink var(--t-slow) var(--ease-out) 250ms both;
     }
     [data-ready] .featured__slide[data-active] > :nth-child(2) {
-      animation-delay: 60ms;
+      animation-delay: 310ms;
     }
     [data-ready] .featured__slide[data-active] > :nth-child(3) {
-      animation-delay: 120ms;
+      animation-delay: 370ms;
     }
     [data-ready] .featured__slide[data-active] > :nth-child(4) {
-      animation-delay: 180ms;
+      animation-delay: 430ms;
     }
-    [data-ready] .featured__slide[data-active] .featured__title {
-      animation-name: featured-ink-title;
+    @keyframes featured-sweep {
+      from {
+        clip-path: inset(0 calc(50% + 50% * var(--dir, 1)) 0 calc(50% - 50% * var(--dir, 1)));
+      }
+      45% {
+        clip-path: inset(0 0 0 0);
+      }
+      to {
+        clip-path: inset(0 calc(50% - 50% * var(--dir, 1)) 0 calc(50% + 50% * var(--dir, 1)));
+      }
     }
     @keyframes featured-ink {
       from {
         clip-path: inset(0 calc(50% + 50% * var(--dir, 1)) 0 calc(50% - 50% * var(--dir, 1)));
         transform: translateY(10px);
-      }
-      to {
-        clip-path: inset(0 0 0 0);
-        transform: none;
-      }
-    }
-    /* The title arrives in the project's colour and settles into ink. */
-    @keyframes featured-ink-title {
-      from {
-        clip-path: inset(0 calc(50% + 50% * var(--dir, 1)) 0 calc(50% - 50% * var(--dir, 1)));
-        color: var(--accent);
-        transform: translateY(10px);
-      }
-      60% {
-        color: var(--accent);
       }
       to {
         clip-path: inset(0 0 0 0);
@@ -346,27 +295,23 @@ const featured = (await getWork(locale)).filter((entry) => entry.data.status ===
   /*
    * Featured carousel. Without script it is a plain horizontal scroller. With script the slides stack
    * and change with an ink wipe in the direction of travel, and a rule in the project's colour fills
-   * while each one is shown (7 s); when it is full, the next project comes in. A pause button stops it
-   * (WCAG 2.2.2), it waits while the pointer or focus is inside, and with reduced motion it never moves
-   * by itself.
+   * while each one is shown (12 s); when it is full, the next project comes in. It waits while the
+   * pointer or keyboard focus is inside, swipes on touch screens, and with reduced motion it never
+   * moves by itself.
    */
   function setup() {
     stop?.();
     const root = document.querySelector<HTMLElement>('[data-featured]');
     const track = root?.querySelector<HTMLElement>('[data-featured-track]');
-    const toggle = root?.querySelector<HTMLButtonElement>('[data-featured-toggle]');
     const progress = root?.querySelector<HTMLElement>('[data-featured-progress]');
-    if (!root || !track || !toggle || !progress) return;
+    if (!root || !track || !progress) return;
     const slides = Array.from(track.querySelectorAll<HTMLElement>('.featured__slide'));
-    const current = root.querySelector('[data-featured-current]');
     const prefs = createMotionPrefs(window);
     let paused = prefs.reduced();
     let holding = false;
     let active = 0;
 
     const render = () => {
-      toggle.textContent = paused ? (toggle.dataset.playLabel ?? '') : (toggle.dataset.pauseLabel ?? '');
-      toggle.setAttribute('aria-pressed', String(paused));
       root.dataset.running = String(!paused && !holding);
     };
     const restartProgress = () => {
@@ -384,7 +329,6 @@ const featured = (await getWork(locale)).filter((entry) => entry.data.status ===
       active = next;
       slides[active]?.removeAttribute('inert');
       slides[active]?.setAttribute('data-active', '');
-      if (current) current.textContent = String(active + 1).padStart(2, '0');
       restartProgress();
     };
     const hold = (value: boolean) => () => {
@@ -396,12 +340,6 @@ const featured = (await getWork(locale)).filter((entry) => entry.data.status ===
       if (i !== active) slide.setAttribute('inert', '');
     });
     root.dataset.ready = '';
-    root.querySelector('[data-featured-prev]')?.addEventListener('click', () => go(active - 1, -1));
-    root.querySelector('[data-featured-next]')?.addEventListener('click', () => go(active + 1, 1));
-    toggle.addEventListener('click', () => {
-      paused = !paused;
-      render();
-    });
     progress.addEventListener('animationend', () => go(active + 1, 1));
     root.addEventListener('pointerenter', hold(true));
     root.addEventListener('pointerleave', hold(false));
@@ -421,7 +359,7 @@ const featured = (await getWork(locale)).filter((entry) => entry.data.status ===
     });
 
     const offMotion = prefs.onChange((reduced) => {
-      if (reduced) paused = true;
+      paused = reduced;
       render();
     });
     render();

@@ -19,21 +19,12 @@ test('home shows the approved title, the featured project and links to work and 
   await expect(page).toHaveURL(/\/pt\/sobre\/$/);
 });
 
-test('featured work moves between the projects with a case study and can be paused', async ({ page }) => {
+test('featured work shows only the projects with a case study, one at a time', async ({ page }) => {
   await page.goto(pages.pt.home);
-  const titles = page.locator('.featured__title');
-  await expect(titles).toHaveCount(2);
+  await expect(page.locator('.featured__title')).toHaveCount(2);
   await expect(page.locator('.featured__slide[data-active] .featured__title')).toContainText('Don Gonçalo');
-  await page.getByRole('button', { name: 'Projeto seguinte' }).click();
-  await expect(page.locator('.featured__slide[data-active] .featured__title')).toContainText('Pataco');
-  await expect(page.locator('.featured__slide[data-active] a')).toHaveAttribute(
-    'href',
-    '/pt/trabalho/pataco/',
-  );
-  const toggle = page.locator('[data-featured-toggle]');
-  await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
-  await expect(toggle).toHaveText('Continuar');
+  await expect(page.locator('.featured__slide:not([data-active])')).toHaveAttribute('inert', '');
+  await expect(page.locator('.featured button')).toHaveCount(0);
 });
 
 test('the header hides on scroll down and comes back on scroll up, at the top edge and on focus', async ({
